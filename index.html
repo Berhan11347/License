@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17212b">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Consultancy Launch Tracker</title>
+<style>
+:root{--ink:#17212b;--muted:#64717d;--gold:#c6a56a;--line:#e4e8eb;--bg:#f4f6f7;--card:#fff;--green:#237a57}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#17212b,#263747);color:white;padding:24px 18px 22px}
+.wrap{max-width:920px;margin:auto}h1{font-size:23px;margin:0 0 5px;letter-spacing:.2px}header p{margin:0;color:#d4dce2}
+main{padding:16px 14px 48px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-1px}
+.stat,.panel,.phase{background:var(--card);border:1px solid var(--line);border-radius:13px}
+.stat{padding:12px;text-align:center}.stat strong{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:#e6eaed;border-radius:9px;overflow:hidden;margin:14px 0 18px}.bar{height:100%;width:0;background:var(--gold);transition:width .2s}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{flex:1;min-width:170px}
+input,button{font:inherit;border-radius:9px;border:1px solid #d7dde1;padding:10px 12px;background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button.light{background:#fff}
+.phase{margin:10px 0;overflow:hidden}.phasehead{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}.phasehead .num{width:30px;height:30px;display:grid;place-items:center;background:#f1eadc;color:#745a2c;border-radius:50%;font-weight:700;flex-shrink:0}
+.phasehead .heading{flex:1}.phasehead strong{display:block}.phasehead small{color:var(--muted)}.phasehead .count{font-size:12px;color:var(--muted);white-space:nowrap}
+.tasks{border-top:1px solid var(--line);padding:5px 14px 12px}.task{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid #f0f2f3;align-items:flex-start}.task:last-child{border:0}.task input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--green);flex-shrink:0}.task label{flex:1}.task.done label{color:#84909a;text-decoration:line-through}.note{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{padding:14px;margin:14px 0}.panel h2{font-size:16px;margin:0 0 8px}.milestone{display:flex;gap:9px;padding:6px 0}.milestone input{width:17px;height:17px;accent-color:var(--green);margin-top:3px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:700px){main{padding-top:22px}.phasehead{padding:16px}.tasks{padding-left:58px;padding-right:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Consultancy Launch Tracker</h1>
+<p>Daily checklist for establishing your architectural & multidisciplinary consultancy in Addis Ababa.</p>
+</div></header>
+<main class="wrap">
+<div class="stats">
+ <div class="stat"><strong id="doneCount">0</strong><span>Completed tasks</span></div>
+ <div class="stat"><strong id="totalCount">0</strong><span>Total tasks</span></div>
+ <div class="stat"><strong id="percent">0%</strong><span>Overall progress</span></div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="toolbar">
+ <input id="search" placeholder="Search tasks…" aria-label="Search tasks">
+ <button class="light" id="expand">Expand all</button>
+ <button class="light" id="collapse">Collapse all</button>
+</div>
+<div id="phases"></div>
+<section class="panel">
+<h2>Critical milestone gates</h2>
+<div id="milestones"></div>
+</section>
+<div class="toolbar">
+<button class="primary" id="export">Export backup</button>
+<button class="light" id="importBtn">Import backup</button>
+<button class="light" id="reset">Reset progress</button>
+<input type="file" id="file" accept="application/json" hidden>
+</div>
+<p class="note">Your progress is saved in this browser on this device. Export a backup regularly, especially before changing phones or browsers.</p>
+</main>
+<footer>Consultancy Launch Tracker · Personal planning tool · Verify all licensing requirements with the relevant authorities.</footer>
+<script>
+const phases = [
+["Business feasibility & planning",[
+"Confirm the business purpose, target clients and service positioning.",
+"Agree the initial service portfolio and define what will be delivered in-house versus through approved specialists.",
+"Prepare a concise business plan and 12-month cash-flow estimate.",
+"Validate demand by interviewing potential homeowners, developers, contractors and businesses.",
+"Set a maximum startup budget and protect a working-capital reserve.",
+"Agree family roles, time commitments and decision-making arrangements."
+]],
+["Professional qualification & licensing verification",[
+"Confirm the lead architect’s degree, experience records and current professional registration status.",
+"Obtain the latest written firm-registration and consultancy licensing checklist from the Addis Ababa authority.",
+"Confirm the eligible consultancy category, minimum capital, office area, staffing and equipment requirements.",
+"Confirm which disciplines the firm may legally offer and which registered professionals must sign each deliverable.",
+"Confirm who can legally serve as technical manager and who can sign and stamp drawings.",
+"Verify whether the proposed multidisciplinary structure and external professional agreements are accepted.",
+"Do not sign a long lease or make major equipment purchases until eligibility is confirmed."
+]],
+["Brand & market identity",[
+"Shortlist three company names and check name availability.",
+"Check trademark, domain and social-media handle availability.",
+"Choose the final brand name only after availability and regulatory checks.",
+"Approve logo, typography, colours and the company slogan.",
+"Prepare a professional company profile and service brochure.",
+"Prepare a portfolio using genuine work and clearly label conceptual/sample projects."
+]],
+["Ownership & legal registration",[
+"Choose the appropriate legal form and confirm whether a single-shareholder company is permitted and suitable.",
+"Agree the shareholding, ownership, management authority and compensation structure in writing.",
+"Prepare and review the memorandum and articles of association.",
+"Prepare the required owner, manager and address documents.",
+"Complete name reservation and document authentication as required.",
+"Obtain the company TIN and complete commercial registration.",
+"Open the business bank account and establish authorized signatories.",
+"Set up bookkeeping, invoicing, tax and payroll compliance processes."
+]],
+["Professional consultancy licensing",[
+"Submit the firm’s professional consultancy application with the required evidence.",
+"Provide verified qualifications, experience records and professional registrations.",
+"Provide office, staffing, capital and equipment evidence required for the confirmed category.",
+"Obtain the professional competency / consultancy certificate.",
+"Obtain the relevant trade or business licence.",
+"Confirm licence scope, validity, renewal dates and permitted professional services.",
+"Create a compliance folder containing all approvals and renewal reminders."
+]],
+["Office establishment",[
+"Compare suitable office locations based on client access, rent and transport.",
+"Confirm the office meets the authority’s minimum area and layout requirements.",
+"Agree lease terms only after regulatory suitability is confirmed.",
+"Prepare reception, design workspace, meeting space, management workspace and secure storage.",
+"Arrange reliable electricity, internet, ventilation, lighting and security.",
+"Install company signage only after name and licence details are approved."
+]],
+["Equipment & technology",[
+"Prepare an equipment list against actual licensing requirements and available capital.",
+"Acquire suitable design workstations and monitors.",
+"Acquire printer/scanner and arrange outsourced large-format plotting if economical.",
+"Install UPS, router, secure Wi-Fi and backup storage.",
+"Use properly licensed design, BIM, visualization and office software.",
+"Set up company email, domain, cloud backup and access controls.",
+"Create standard project folders, file naming and drawing revision rules."
+]],
+["Staffing & professional partnerships",[
+"Confirm the lead architect’s technical role and legal eligibility.",
+"Confirm the civil engineer’s qualifications, registration and permitted responsibilities.",
+"Identify registered structural, electrical, mechanical/sanitary and other specialists as required.",
+"Verify each partner’s credentials and scope before assigning regulated work.",
+"Sign written employment, retainer or project collaboration agreements.",
+"Define responsibility for design, checking, approval, signing and professional liability.",
+"Prepare a simple organization chart and responsibility matrix."
+]],
+["Services & operating procedures",[
+"Finalize a service catalogue with clear inclusions, exclusions and deliverables.",
+"Prepare client inquiry, consultation and site-survey forms.",
+"Prepare proposal, fee schedule, contract and payment milestone templates.",
+"Prepare design brief, client approval and revision-control forms.",
+"Prepare drawing title blocks, document registers and quality-control checklists.",
+"Prepare interdisciplinary coordination and technical review procedures.",
+"Prepare BOQ, estimate, tender and project handover templates where authorized.",
+"Prepare site inspection, meeting minutes and change-order procedures."
+]],
+["Marketing & customer acquisition",[
+"Publish a professional website with services, portfolio and contact details.",
+"Set up LinkedIn, Facebook, Instagram and WhatsApp Business profiles.",
+"Prepare a list of at least 30 target developers, contractors, property owners and businesses.",
+"Arrange introductory meetings and partnership discussions.",
+"Publish useful project case studies and design content consistently.",
+"Create a lead register and follow up every inquiry.",
+"Prepare a standard proposal presentation and quotation process."
+]],
+["Launch & first projects",[
+"Hold a formal launch after all required licences are active.",
+"Secure and sign the first client contract before starting chargeable work.",
+"Collect the agreed advance payment and confirm the project brief.",
+"Complete site survey and record existing conditions.",
+"Agree the design programme, deliverables, revisions and client approval points.",
+"Conduct internal technical checks before every submission.",
+"Track project cost, staff time, deadlines and client payments.",
+"Obtain client feedback and permission before publishing completed work."
+]],
+["Monitoring & growth",[
+"Review leads, proposals, wins and collections every week.",
+"Review cash flow, expenses and unpaid invoices every month.",
+"Measure project profitability and delivery performance.",
+"Maintain professional registrations, insurance and licence renewals as applicable.",
+"Update the portfolio with approved completed projects.",
+"Build repeat-client and referral relationships.",
+"Expand disciplines or office capacity only when demand, capital and licensing support it."
+]]
+];
+const milestones=[
+"Lead architect’s registration and eligibility confirmed",
+"Current consultancy category requirements received in writing",
+"Office size, capital and staffing requirements confirmed",
+"Company name and ownership structure approved",
+"Professional consultancy licence and trade licence obtained",
+"Office and required equipment ready",
+"Qualified professionals and written agreements in place",
+"First signed project and advance payment secured"
+];
+const key="consultancy-launch-progress-v1";
+let state={tasks:{},milestones:{}};
+try{state=JSON.parse(localStorage.getItem(key))||state}catch(e){}
+const phasesEl=document.getElementById("phases");
+function save(){localStorage.setItem(key,JSON.stringify(state));updateStats()}
+function updateStats(){
+ const total=phases.reduce((n,p)=>n+p[1].length,0), done=Object.values(state.tasks).filter(Boolean).length;
+ document.getElementById("doneCount").textContent=done;
+ document.getElementById("totalCount").textContent=total;
+ const pct=total?Math.round(done/total*100):0;
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("bar").style.width=pct+"%";
+}
+function render(query=""){
+ phasesEl.innerHTML="";
+ phases.forEach((phase,i)=>{
+  const tasks=phase[1].map((task,j)=>({task,j})).filter(x=>x.task.toLowerCase().includes(query.toLowerCase()));
+  if(query&&!tasks.length)return;
+  const done=phase[1].filter((_,j)=>state.tasks[i+"-"+j]).length;
+  const section=document.createElement("section");section.className="phase";
+  const head=document.createElement("div");head.className="phasehead";
+  head.innerHTML=`<span class="num">${i+1}</span><span class="heading"><strong>${phase[0]}</strong><small>${done} of ${phase[1].length} completed</small></span><span class="count">${Math.round(done/phase[1].length*100)}%</span><span class="chev">⌄</span>`;
+  const body=document.createElement("div");body.className="tasks";
+  tasks.forEach(({task,j})=>{
+   const id=i+"-"+j, row=document.createElement("div");row.className="task"+(state.tasks[id]?" done":"");
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.tasks[id];cb.id="t"+id;
+   cb.addEventListener("change",()=>{state.tasks[id]=cb.checked;save();render(document.getElementById("search").value)});
+   const label=document.createElement("label");label.htmlFor=cb.id;label.textContent=task;
+   row.append(cb,label);body.append(row);
+  });
+  if(query)body.style.display="block";else body.style.display="none";
+  head.addEventListener("click",()=>{body.style.display=body.style.display==="none"?"block":"none";head.querySelector(".chev").textContent=body.style.display==="none"?"⌄":"⌃"});
+  section.append(head,body);phasesEl.append(section);
+ });
+}
+const mEl=document.getElementById("milestones");
+milestones.forEach((m,i)=>{const row=document.createElement("label");row.className="milestone";const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.milestones[i];cb.addEventListener("change",()=>{state.milestones[i]=cb.checked;save()});const span=document.createElement("span");span.textContent=m;row.append(cb,span);mEl.append(row)});
+document.getElementById("search").addEventListener("input",e=>render(e.target.value));
+document.getElementById("expand").onclick=()=>document.querySelectorAll(".tasks").forEach(x=>x.style.display="block");
+document.getElementById("collapse").onclick=()=>document.querySelectorAll(".tasks").forEach(x=>x.style.display="none");
+document.getElementById("export").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="consultancy-launch-progress-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importBtn").onclick=()=>document.getElementById("file").click();
+document.getElementById("file").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const s=JSON.parse(await f.text());if(!s.tasks||!s.milestones)throw Error();state=s;save();location.reload()}catch(err){alert("This backup file is not valid.")}};
+document.getElementById("reset").onclick=()=>{if(confirm("Reset all checklist progress on this device? Export a backup first if you need one.")){state={tasks:{},milestones:{}};save();location.reload()}};
+render();updateStats();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
